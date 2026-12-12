@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Usage: scripts/cf.sh deploy   -> publish the app (first time, or when the app changes)
+#        scripts/cf.sh feed     -> upload the latest docs/feed.json (every hour)
+# Needs env CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
+set -euo pipefail
+if [ -z "${CLOUDFLARE_API_TOKEN:-}" ] || [ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]; then
+  echo "Cloudflare secrets are not set yet (README: Cloudflare step) - skipping."
+  exit 0
+fi
+W="npx --yes wrangler@4"
+NS="${KV_NAMESPACE:-my-news-feed}"
+
+list() {
+  curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+    "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/storage/kv/namespaces?per_page=100" \
+    | jq -r --arg n "$NS" '.result[] | select(.title==$n) | .id' \
+  || $W kv namespace list 2>/dev/null | sed -n '/^\[/,$p' | jq -r --arg n "$NS" '.[] | select(.title==$n) | .id'
+}
+ID="$(list || true)"
+if [ -z "$ID" ]; then
+  $W kv namespace create "$NS" >/dev/null
+  ID="$(list)"
+fi
+[ -n "$ID" ] || { echo "Could not find or create KV namespace"; exit 1; }
+
+case "${1:-}" in
+  deploy)
+    sed -i "s/KV_ID_PLACEHOLDER/$ID/" wrangler.toml
+    $W deploy --var "GH_REPO:${GITHUB_REPOSITORY:-}"
+    if [ -n "${GH_DISPATCH_TOKEN:-}" ]; then
+      printf '%s' "$GH_DISPATCH_TOKEN" | $W secret put GH_TOKEN
+    else
+      echo "Note: GH_DISPATCH_TOKEN secret not set - Cloudflare's hourly timer stays off (README: hourly timer step)."
+    fi
+    if [ -f docs/feed.json ]; then $W kv key put feed.json --path docs/feed.json --namespace-id "$ID" --remote; fi
+    ;;
+  feed)
+    # fast path: Cloudflare API directly (no Node download); falls back to wrangler
+    API="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/storage/kv/namespaces/$ID/values/feed.json"
+    if curl -fsS -X PUT -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: text/plain" \
+         --data-binary @docs/feed.json "$API" | jq -e '.success' >/dev/null; then
+      echo "Uploaded feed.json to Cloudflare"
+    else
+      $W kv key put feed.json --path docs/feed.json --namespace-id "$ID" --remote
+    fi
+    ;;
+  *) echo "usage: $0 deploy|feed"; exit 1 ;;
+esac

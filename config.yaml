@@ -1,0 +1,81 @@
+# ─────────────────────────────────────────────────────────────
+#  MY NEWS — edit this file to change sources & categories
+#  (on GitHub: open this file → pencil icon → edit → "Commit changes")
+#  Saving it starts a refresh; changes show up within a few minutes.
+# ─────────────────────────────────────────────────────────────
+
+settings:
+  title: "My News"
+  max_age_hours: 36          # drop stories older than this
+  max_per_category: 40       # cards kept per category
+  summary_words: 55          # summary length (hard limit = this + 10)
+
+  # AI summaries from the full article. Optional: needs an Anthropic API key (README, step 5).
+  # Without a key the app shows each feed's own short description instead.
+  ai_summaries: true
+  ai_model: "claude-haiku-5-5"
+  ai_max_per_run: 150        # cost cap: new summaries per run
+  ai_parallel: 6
+
+  # Region and language for Google News searches (topics:), e.g. {region: IN, language: en}
+  google_news: {region: US, language: en}
+
+  # X (Twitter) is PAID per post read. Needs secret X_BEARER_TOKEN. Remove x_accounts to skip.
+  x_max_posts_per_run: 60
+
+  # Hide junk / ad-like cards everywhere (case doesn't matter)
+  block_sources: []
+  block_words: [sponsored, "partner content", "brand connect", brandpost, "brand post", horoscope,
+                "lottery result", "in pics", "in photos", "watch:", "web stories", "deals on",
+                "best deals", "discount code", coupon, "how to watch", "live stream"]
+
+# How to add sources (per category):
+#   feeds:     RSS/Atom links. To keep only some stories from one feed:
+#                - url: https://...
+#                  only_if: [word, word]
+#   topics:    Google News searches. "site:example.com" = only that website.
+#                - search: "site:example.com markets"
+#                  only_if: [word, word]
+#   skip_if:   drop stories whose headline contains any of these words
+#   x_accounts: (optional, paid) X handles, e.g. [Reuters]
+#   plugins:   your own Python sources for APIs / paid feeds — see sources/README.md
+#
+# These are examples. Replace them with the sources you actually read.
+
+categories:
+  - name: World
+    feeds:
+      - https://feeds.bbci.co.uk/news/world/rss.xml
+      - https://www.theguardian.com/world/rss
+      - https://feeds.npr.org/1004/rss.xml
+
+  - name: Technology
+    feeds:
+      - https://feeds.arstechnica.com/arstechnica/index
+      - https://www.theverge.com/rss/index.xml
+
+  - name: AI
+    feeds:
+      - https://techcrunch.com/category/artificial-intelligence/feed/
+      - https://www.wired.com/feed/tag/ai/latest/rss
+
+  - name: Business
+    feeds:
+      - https://feeds.bbci.co.uk/news/business/rss.xml
+    topics:
+      - search: "stock market"
+        only_if: [stocks, shares, market, markets, index, earnings, rates]
+    skip_if: [horoscope, quiz]
+
+  # A paid / keyed source through a plugin (uncomment after adding NEWSAPI_KEY - see sources/README.md)
+  # - name: Headlines
+  #   plugins:
+  #     - plugin: newsapi
+  #       country: us
+
+# ── Newsletters (optional): stories from emails with this Gmail label, read-only ──
+# Needs secrets NEWS_GMAIL_USER and NEWS_GMAIL_APP_PASSWORD (README, optional steps).
+# newsletters:
+#   name: Newsletters          # tab name in the app
+#   label: Newsletters         # Gmail label to read
+#   max_age_hours: 48

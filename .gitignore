@@ -1,0 +1,6 @@
+data/
+docs/feed.json
+__pycache__/
+node_modules/
+.wrangler/
+.env

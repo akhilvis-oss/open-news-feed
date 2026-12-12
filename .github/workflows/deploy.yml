@@ -1,0 +1,22 @@
+name: Publish app
+
+on:
+  workflow_dispatch:          # run this once after adding the Cloudflare secrets
+  push:
+    paths: ["docs/**", "!docs/feed.json", "worker/**", "wrangler.toml", "scripts/cf.sh"]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Publish to Cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GH_DISPATCH_TOKEN: ${{ secrets.GH_DISPATCH_TOKEN }}
+        run: bash scripts/cf.sh deploy
