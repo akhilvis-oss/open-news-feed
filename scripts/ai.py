@@ -42,6 +42,9 @@ DEBUG = []
 _thinking_ok = [True]
 
 
+LAST_STOP = [""]
+
+
 def ask(model, prompt, max_tokens=400):
     kw = dict(model=model, max_tokens=max_tokens + 400, messages=[{"role": "user", "content": prompt}])
     r = None
@@ -56,6 +59,7 @@ def ask(model, prompt, max_tokens=400):
     if r is None:
         r = client().messages.create(**kw)
     text = "".join(b.text for b in r.content if getattr(b, "type", "") == "text").strip()
+    LAST_STOP[0] = f"{r.stop_reason}, {getattr(r.usage, 'output_tokens', '?')} tokens out"
     if not text and len(DEBUG) < 3:
         DEBUG.append(f"empty reply: stop_reason={r.stop_reason}, blocks={[getattr(b, 'type', '?') for b in r.content]}")
     return text
@@ -137,10 +141,10 @@ NEWSLETTER_PROMPT = """Below is a news newsletter email. Extract the separate ne
 
 Rules:
 - Skip ads, sponsored sections, promotions, event/subscription/podcast plugs, job posts, "read in browser"/unsubscribe text and the editor's greeting.
-- For each real story give: a short factual headline, a summary of up to {words} words, and the URL of its "read more" link copied EXACTLY from the [text](url) links in the email (or "" if none).
+- For each real story give: a short factual headline, a summary of up to {words} words, and the link label of its "read more" link, copied EXACTLY from the [text](L1) style links in the email, e.g. "L3" (or "" if none).
 - Use ONLY facts written in the email. Copy names and numbers exactly. Keep attributions and qualifiers ("alleged", "proposed"). No opinions or outside knowledge.
 - At most 12 stories. If there are no real news stories, return [].
-- Reply with ONLY a JSON array: [{{"headline": "...", "summary": "...", "url": "..."}}]
+- Reply with ONLY a JSON array: [{{"headline": "...", "summary": "...", "url": "L3"}}]
 
 Newsletter from: {sender}
 Subject: {subject}
@@ -150,21 +154,33 @@ Email:
 
 
 def split_newsletter(model, sender, subject, text, links, words=60):
-    out = ask(model, NEWSLETTER_PROMPT.format(words=words, sender=sender, subject=subject, text=text), max_tokens=3000)
-    m = re.search(r"\[.*\]", out, re.S)
+    # Newsletter links are long tracking URLs; copying them used up the AI's reply. Swap in short labels (L1, L2...)
+    # for the AI, then map its answer back. This also means the AI can only pick links that are really in the email.
+    labels, short = {}, text
+    for url in sorted(set(links), key=len, reverse=True):
+        lab = labels.setdefault(url, f"L{len(labels) + 1}")
+        short = short.replace(f"]({url})", f"]({lab})")
+    back = {v: k for k, v in labels.items()}
+    out = ask(model, NEWSLETTER_PROMPT.format(words=words, sender=sender, subject=subject, text=short), max_tokens=3000)
+    m = re.search(r"\[.*\]", out or "", re.S)
     try:
         stories = json.loads(m.group(0)) if m else []
     except Exception:
-        print(f"  newsletter JSON unreadable for '{subject}'", file=sys.stderr)
+        print(f"  newsletter '{subject[:60]}': AI reply was not readable JSON: {(out or '')[:200]!r}", file=sys.stderr)
         return []
-    good = []
+    good, no_text, bad_num = [], 0, 0
     for s in stories:
         h, summ, url = (s.get("headline") or "").strip(), (s.get("summary") or "").strip(), (s.get("url") or "").strip()
         if not h or not summ:
+            no_text += 1
             continue
         if unsupported_numbers(summ + " " + h, text):
+            bad_num += 1
             continue  # drop rather than show a possibly wrong number
-        if url not in links:
-            url = ""  # never invent links
+        url = back.get(url, url if url in links else "")  # label -> real link; never invent links
         good.append({"headline": h, "summary": summ, "url": url})
+    # diagnostics (headlines/counts only) so empty newsletters can be explained from the run log
+    print(f"  newsletter '{subject[:60]}': {len(text.split())} words in email, AI found {len(stories)}, "
+          f"kept {len(good)} (dropped: {bad_num} number check, {no_text} empty)"
+          + ("" if m else f"; reply {len(out or '')} chars ({LAST_STOP[0]}), ends: {(out or '')[-120:]!r}"), file=sys.stderr)
     return good

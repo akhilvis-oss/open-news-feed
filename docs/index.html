@@ -42,7 +42,7 @@ main::-webkit-scrollbar{display:none}
 .pic{flex:0 0 38%;position:relative;overflow:hidden;background:var(--chip)}
 .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .ph{position:absolute;inset:0;display:grid;place-items:center;font:600 64px Newsreader,serif;color:#fff}
-.tag{position:absolute;left:12px;bottom:10px;background:rgba(0,0,0,.62);color:#fff;font-size:12px;font-weight:600;padding:4px 9px;border-radius:6px}
+.tag{position:absolute;left:12px;bottom:10px;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgba(0,0,0,.66);color:#fff;font-size:12px;font-weight:500;padding:4px 9px;border-radius:6px}.tag b{font-weight:700}
 .new{position:absolute;right:12px;top:10px;background:var(--acc);color:#fff;font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px}
 .body{flex:1;padding:16px 18px 6px;display:flex;flex-direction:column;overflow:hidden}
 .body h2{font:600 21px/1.25 Newsreader,Georgia,serif;margin:0 0 10px;text-wrap:balance}
@@ -116,7 +116,7 @@ function card(i){
   const isNew=!seen.has(i.id)&&cat!=='Saved';
   const pic=`<div class="ph" style="background:hsl(${hue(i.source||'')} 45% 38%)">${esc((i.source||'?')[0].toUpperCase())}</div>`+(i.img?`<img src="${esc(i.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:'');
   return `<article class="card" data-id="${esc(i.id)}">
-   <div class="pic">${pic}<span class="tag">${esc(i.cats?.includes(cat)?cat:(i.cats?.[0]||''))}</span>${isNew?'<span class="new">New</span>':''}</div>
+   <div class="pic">${pic}<span class="tag"><b>${esc(i.source||'')}</b>${i.cats?.includes(cat)?'':' · '+esc(i.cats?.[0]||'')}</span>${isNew?'<span class="new">New</span>':''}</div>
    <div class="body"><h2>${esc(i.title)}</h2><p>${esc(i.summary||'Tap “Read full article” for the full story.')}</p>
    <div class="meta"><span>${esc(i.source)}</span><span>·</span><span>${ago(i.ts)}</span>${i.ai?'<span class="ai">· AI summary</span>':''}</div></div>
    <div class="foot"><a class="read" href="${esc(i.link)}" target="_blank" rel="noopener">${i.via_email?'Open newsletter email →':'Read full article →'}</a>

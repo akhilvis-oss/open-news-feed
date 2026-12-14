@@ -82,7 +82,13 @@ def fetch(user, app_password, label="Newsletters", since_days=2, max_words=5000)
                 text = body
                 links = set(re.findall(r"https?://\S+", body))
                 text = re.sub(r"(https?://\S+)", r"[link](\1)", text)
-            yield {"msgid": msgid, "sender": (name or addr).strip().strip('"'), "subject": str(m.get("Subject", "")),
+            sender, subject = (name or addr).strip().strip('"'), str(m.get("Subject", ""))
+            if re.match(r"(?i)\s*(fwd?|fw)\s*:", subject):  # forwarded by hand: show the original newsletter, not you
+                subject = re.sub(r"(?i)^\s*((fwd?|fw)\s*:\s*)+", "", subject)
+                orig = re.search(r"From:\s*\**\s*([^<\n*]+?)\s*\**\s*<", text)
+                if orig:
+                    sender = orig.group(1).strip().strip('"')
+            yield {"msgid": msgid, "sender": sender, "subject": subject,
                    "ts": ts, "text": " ".join(text.split(" ")[:max_words]), "links": links, "addr": addr}
     finally:
         try:

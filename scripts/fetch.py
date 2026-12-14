@@ -299,14 +299,15 @@ def newsletter_items(nl_cfg, cfg, status, now):
             if use_ai:  # whole-email cards were made without AI (or by the old fallback): redo them
                 cache = {k: v for k, v in cache.items() if not any(st.get("whole") for st in v["stories"])}
             for m in newsletters.fetch(user, pw, nl_cfg.get("label", "Newsletters"), since_days=2):
-                if m["msgid"] in cache:
-                    continue
+                if m["msgid"] in cache and (cache[m["msgid"]]["stories"] or cache[m["msgid"]].get("tries", 1) >= 2):
+                    continue  # emails that gave no stories get one retry
                 if use_ai:  # receipts, welcome-only or ad emails come back as [] and are skipped
                     stories = ai.split_newsletter(model, m["sender"], m["subject"], m["text"], m["links"], words)
                 else:  # no AI: one card for the whole email
                     stories = [{"headline": m["subject"], "summary": shorten(m["text"], words), "url": "", "whole": True}]
                 cache[m["msgid"]] = {"sender": m["sender"], "subject": m["subject"], "ts": m["ts"],
-                                     "t": now, "stories": stories, "gmail": gmail_link(user, m["msgid"])}
+                                     "t": now, "stories": stories, "gmail": gmail_link(user, m["msgid"]),
+                                     "tries": cache.get(m["msgid"], {}).get("tries", 0) + 1}
                 new += 1
             status.append({"cat": name, "source": f"Gmail label: {nl_cfg.get('label', 'Newsletters')}",
                            "name": "Gmail newsletters", "ok": True, "count": new})
