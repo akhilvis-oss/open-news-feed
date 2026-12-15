@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Open News Feed – Setup wizard</title>
+<meta name="claude:search" content="A step-by-step setup wizard for Open News Feed, a self-hosted news app. It walks through copying the GitHub template, picking RSS sources and generating config.yaml, creating Cloudflare and GitHub tokens with pre-filled links, and launching the app. Light editorial layout with a step list on the left.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -317,8 +318,8 @@ function yaml(){
   $('yaml').textContent=lines.join('\n');
 }
 $('copyYaml').onclick=e=>copy($('yaml').textContent,e.target);
-$('reset').onclick=()=>{if(confirm('Clear everything you entered in this wizard?')){try{localStorage.removeItem(K)}catch{};location.reload()}};
-document.querySelectorAll('.gh').forEach(a=>a.addEventListener('click',e=>{if(a.getAttribute('aria-disabled')){e.preventDefault();alert('First fill in your GitHub username and repository name in step 1.');go(1)}}));
+$('reset').onclick=e=>{const b=e.target;if(b.dataset.sure){try{localStorage.removeItem(K)}catch{};location.reload()}else{b.dataset.sure=1;b.textContent='Tap again to clear';setTimeout(()=>{delete b.dataset.sure;b.textContent='Start over'},3000)}};
+document.querySelectorAll('.gh').forEach(a=>a.addEventListener('click',e=>{if(a.getAttribute('aria-disabled')){e.preventDefault();go(1);const o=$('owner');o.focus();o.placeholder='First, your GitHub username';o.style.outline='2px solid var(--acc)'}}));
 
 cats();yaml();links();nav();
 </script>
