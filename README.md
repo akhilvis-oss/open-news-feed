@@ -28,6 +28,8 @@ GitHub Actions (hourly)                         Cloudflare Worker (free)
 
 ## Set up your own copy (about 20 minutes)
 
+> 🧭 **Easiest: use the [setup wizard](https://akhilvis-oss.github.io/open-news-feed/).** It walks you through every step with ready-made links, and builds your `config.yaml` from a list of popular sources. Prefer reading? The same steps are below.
+
 ### 1. Copy this repository
 Click **Use this template → Create a new repository**.
 - **Public or private both work.** The news itself is never saved in the repository; it goes only to your Cloudflare account. Your keys live in GitHub *secrets*, which are never visible.

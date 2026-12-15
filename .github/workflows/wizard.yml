@@ -1,0 +1,29 @@
+name: Publish setup wizard
+
+# Hosts setup/index.html on GitHub Pages for the original project only (copies made from the template skip this).
+on:
+  push:
+    branches: [main]
+    paths: ["setup/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  pages:
+    if: github.repository == 'akhilvis-oss/open-news-feed'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: setup
+      - id: deploy
+        uses: actions/deploy-pages@v4

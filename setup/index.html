@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Open News Feed – Setup wizard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1b1b1b;--sub:#6b6b6b;--line:#e4e0d8;--acc:#c8372d;--acc2:#1f6f4a;--soft:#efece5;--code:#f3f1ec}
+@media (prefers-color-scheme:dark){:root{--bg:#111;--card:#1a1a1a;--ink:#eee;--sub:#9a9a9a;--line:#2c2c2c;--soft:#222;--code:#202020;--acc2:#4cc38a}}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+a{color:inherit}
+.wrap{max-width:980px;margin:0 auto;padding:28px 20px 80px;display:grid;grid-template-columns:230px 1fr;gap:34px}
+header{grid-column:1/-1;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+h1{font:600 30px/1.1 Newsreader,Georgia,serif;margin:0}
+header p{margin:0;color:var(--sub)}
+nav ol{list-style:none;margin:0;padding:0;position:sticky;top:20px}
+nav li{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;cursor:pointer;color:var(--sub);font-weight:500}
+nav li .n{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;border:1.5px solid var(--line);flex:none}
+nav li.on{background:var(--card);color:var(--ink);box-shadow:0 1px 0 var(--line)}
+nav li.on .n{border-color:var(--ink)}
+nav li.ok .n{background:var(--acc2);border-color:var(--acc2);color:#fff}
+nav li.opt{font-size:14px}
+main section{display:none;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 28px 24px}
+main section.on{display:block}
+h2{font:600 26px/1.2 Newsreader,Georgia,serif;margin:0 0 6px}
+.lead{color:var(--sub);margin:0 0 22px}
+h3{font-size:15px;margin:22px 0 8px}
+.step{display:flex;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.step:first-of-type{border-top:0}
+.step .k{flex:none;width:26px;height:26px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:13px;font-weight:600;margin-top:1px}
+.step .b{flex:1;min-width:0}
+.step p{margin:0 0 8px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:10px;padding:10px 16px;font:600 15px Inter,sans-serif;background:var(--ink);color:var(--bg);cursor:pointer;text-decoration:none}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.btn.small{padding:6px 11px;font-size:13px;border-radius:8px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+label{display:block;font-size:13px;font-weight:600;color:var(--sub);margin:0 0 5px}
+input[type=text],input[type=url],select,textarea{width:100%;font:15px Inter,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+code,.mono{font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code);padding:2px 6px;border-radius:6px}
+pre{background:var(--code);border-radius:12px;padding:14px 16px;overflow:auto;max-height:340px;font:12.5px/1.55 ui-monospace,Menlo,monospace;margin:8px 0}
+.copy{display:flex;align-items:center;gap:8px;background:var(--code);border-radius:10px;padding:6px 6px 6px 12px;margin:6px 0}
+.copy span{flex:1;font:13px ui-monospace,Menlo,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.note{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--sub);margin:14px 0}
+.note b{color:var(--ink)}
+.done{display:flex;align-items:center;gap:10px;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.done label{display:flex;gap:8px;align-items:center;margin:0;color:var(--ink);font-size:15px;font-weight:500;cursor:pointer}
+.done .sp{flex:1}
+.cat{border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.cat .hd{display:flex;gap:10px;align-items:center}
+.cat .hd input{font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.chip{border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:13px;cursor:pointer;background:var(--bg);user-select:none}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.x{background:none;border:0;color:var(--sub);font-size:20px;cursor:pointer;padding:0 4px}
+.small{font-size:13px;color:var(--sub)}
+.big{font:600 18px Inter,sans-serif;word-break:break-all}
+.ok{color:var(--acc2);font-weight:600}
+@media (max-width:760px){.wrap{grid-template-columns:1fr}nav ol{position:static;display:flex;overflow:auto;gap:4px}nav li span.t{display:none}.grid2{grid-template-columns:1fr}main section{padding:20px 18px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>Open News Feed</h1><p>Setup wizard · about 20 minutes · nothing to install</p></header>
+<nav><ol id="nav"></ol></nav>
+<main id="main">
+
+<!-- 0 -->
+<section data-t="Welcome">
+  <h2>Your own news app, in a few steps</h2>
+  <p class="lead">This wizard walks you through every click. It runs only in your browser: nothing you type here is sent anywhere, and you never paste a key into this page.</p>
+  <h3>You'll need</h3>
+  <div class="step"><div class="k">1</div><div class="b"><p><b>A GitHub account</b> (free). Your copy of the app and its hourly news job live here.</p></div></div>
+  <div class="step"><div class="k">2</div><div class="b"><p><b>A Cloudflare account</b> (free). It hosts the app and gives you a link like <code>my-news.yourname.workers.dev</code>.</p></div></div>
+  <div class="step"><div class="k">3</div><div class="b"><p><b>Optional: an Anthropic API key</b> for AI summaries. Without one, cards show each source's own short description.</p></div></div>
+  <div class="note"><b>How it works:</b> every hour GitHub reads your sources (and writes summaries if you turn AI on), then sends the news to your Cloudflare app. Your phone just opens the link.</div>
+  <div class="done"><span class="sp"></span><button class="btn" data-next>Start →</button></div>
+</section>
+
+<!-- 1 -->
+<section data-t="Your copy">
+  <h2>1. Make your own copy</h2>
+  <p class="lead">You get your own repository: your sources, your keys, your app.</p>
+  <div class="step"><div class="k">1</div><div class="b">
+    <p>Click below, give it a name (e.g. <code>my-news</code>) and click <b>Create repository</b>. Public or private both work; public gets unlimited free GitHub minutes, and your keys and news are never visible either way.</p>
+    <a class="btn" target="_blank" rel="noopener" id="tplLink" href="https://github.com/akhilvis-oss/open-news-feed/generate">Create my copy on GitHub ↗</a>
+  </div></div>
+  <div class="step"><div class="k">2</div><div class="b">
+    <p>Tell the wizard where it is, so the next steps can link straight to the right pages:</p>
+    <div class="grid2">
+      <div><label>Your GitHub username</label><input type="text" id="owner" placeholder="e.g. janedoe" autocomplete="off"></div>
+      <div><label>Repository name</label><input type="text" id="repo" placeholder="my-news" autocomplete="off"></div>
+    </div>
+  </div></div>
+  <div class="done"><label><input type="checkbox" data-check="1"> I've created my copy</label><span class="sp"></span><button class="btn ghost" data-prev>←</button><button class="btn" data-next>Next →</button></div>
+</section>
+
+<!-- 2 -->
+<section data-t="Sources">
+  <h2>2. Pick your sources</h2>
+  <p class="lead">Make tabs (categories) and choose what goes in each. Tap popular feeds, or paste any RSS link or a search. You can change all of this later.</p>
+  <div class="grid2">
+    <div><label>App title</label><input type="text" id="title" value="My News"></div>
+    <div><label>Google News region (for searches)</label>
+      <select id="region"><option value="US">United States</option><option value="IN">India</option><option value="GB">United Kingdom</option><option value="AU">Australia</option><option value="CA">Canada</option><option value="SG">Singapore</option><option value="AE">UAE</option></select></div>
+  </div>
+  <div id="cats"></div>
+  <button class="btn ghost small" id="addCat">+ Add a tab</button>
+  <label style="margin-top:18px"><input type="checkbox" id="ai" checked> Use AI summaries (you'll add the key in Extras; without it the app still works)</label>
+  <h3>Your <code>config.yaml</code></h3>
+  <pre id="yaml"></pre>
+  <div class="step"><div class="k">1</div><div class="b"><div class="row"><button class="btn small" id="copyYaml">Copy</button><a class="btn ghost small gh" data-gh="edit/main/config.yaml" target="_blank" rel="noopener">Open config.yaml on GitHub ↗</a></div>
+    <p class="small" style="margin-top:8px">On GitHub: select everything in the file, paste, then click <b>Commit changes</b>.</p></div></div>
+  <div class="done"><label><input type="checkbox" data-check="2"> I've saved config.yaml</label><span class="sp"></span><button class="btn ghost" data-prev>←</button><button class="btn" data-next>Next →</button></div>
+</section>
+
+<!-- 3 -->
+<section data-t="Cloudflare">
+  <h2>3. Cloudflare</h2>
+  <p class="lead">Where your app lives. Free plan is plenty.</p>
+  <div class="step"><div class="k">1</div><div class="b">
+    <p>Sign up or log in, open <b>Workers &amp; Pages</b>, and pick a <b>workers.dev subdomain</b> if asked (e.g. <code>janedoe</code>).</p>
+    <div class="row"><a class="btn ghost" href="https://dash.cloudflare.com/sign-up" target="_blank" rel="noopener">Open Cloudflare ↗</a></div>
+    <div class="grid2" style="margin-top:10px">
+      <div><label>Your workers.dev subdomain</label><input type="text" id="sub" placeholder="janedoe" autocomplete="off"></div>
+      <div><label>App name (part of the link)</label><input type="text" id="app" value="my-news" autocomplete="off"></div>
+    </div>
+    <p class="small" style="margin-top:8px">Your app will be at <b id="appUrl">https://my-news.&lt;subdomain&gt;.workers.dev</b></p>
+  </div></div>
+  <div class="step"><div class="k">2</div><div class="b">
+    <p>Create an API token. This link opens the form with the right permissions already ticked; choose your account under <i>Account Resources</i>, then <b>Continue to summary → Create Token</b>, and copy the token.</p>
+    <a class="btn" id="cfToken" target="_blank" rel="noopener">Create the token ↗</a>
+    <p class="small" style="margin-top:8px">If the form looks empty: on the API Tokens page click <b>Create Token</b> → <b>Edit Cloudflare Workers</b> → <b>Use template</b>.</p>
+  </div></div>
+  <div class="step"><div class="k">3</div><div class="b"><p>Find your <b>Account ID</b>: it's in the right-hand column of <b>Workers &amp; Pages</b> (or under the ⋯ menu next to your account name). Copy it too.</p></div></div>
+  <div class="step" id="renameStep" hidden><div class="k">4</div><div class="b"><p>You chose an app name other than <code>my-news</code>: open <code>wrangler.toml</code> and change the first line to <code id="nameLine">name = "my-news"</code>, then commit.</p>
+    <a class="btn ghost small gh" data-gh="edit/main/wrangler.toml" target="_blank" rel="noopener">Open wrangler.toml ↗</a></div></div>
+  <div class="done"><label><input type="checkbox" data-check="3"> I have the token and account ID</label><span class="sp"></span><button class="btn ghost" data-prev>←</button><button class="btn" data-next>Next →</button></div>
+</section>
+
+<!-- 4 -->
+<section data-t="Connect">
+  <h2>4. Connect GitHub to Cloudflare</h2>
+  <p class="lead">Add two <b>secrets</b> to your repository. Secrets are locked: nobody, including you, can read them back.</p>
+  <div class="step"><div class="k">1</div><div class="b"><p>Open the new-secret page, paste this <b>name</b>, then paste your Cloudflare token as the value, and click <b>Add secret</b>.</p>
+    <div class="copy"><span>CLOUDFLARE_API_TOKEN</span><button class="btn small" data-copy="CLOUDFLARE_API_TOKEN">Copy name</button></div>
+    <a class="btn ghost small gh" data-gh="settings/secrets/actions/new" target="_blank" rel="noopener">Add a secret ↗</a></div></div>
+  <div class="step"><div class="k">2</div><div class="b"><p>Same again for the account ID:</p>
+    <div class="copy"><span>CLOUDFLARE_ACCOUNT_ID</span><button class="btn small" data-copy="CLOUDFLARE_ACCOUNT_ID">Copy name</button></div>
+    <a class="btn ghost small gh" data-gh="settings/secrets/actions/new" target="_blank" rel="noopener">Add a secret ↗</a></div></div>
+  <div class="done"><label><input type="checkbox" data-check="4"> Both secrets added</label><span class="sp"></span><button class="btn ghost" data-prev>←</button><button class="btn" data-next>Next →</button></div>
+</section>
+
+<!-- 5 -->
+<section data-t="Launch">
+  <h2>5. Launch</h2>
+  <p class="lead">Two buttons on GitHub. If GitHub asks to enable workflows, click <b>I understand… enable them</b>.</p>
+  <div class="step"><div class="k">1</div><div class="b"><p>Open <b>Publish app</b> → <b>Run workflow</b> → <b>Run workflow</b>. Wait for the green tick (about a minute).</p>
+    <a class="btn ghost gh" data-gh="actions/workflows/deploy.yml" target="_blank" rel="noopener">Publish app ↗</a></div></div>
+  <div class="step"><div class="k">2</div><div class="b"><p>Open <b>Update news</b> → <b>Run workflow</b>. Wait for the green tick (2–5 minutes the first time).</p>
+    <a class="btn ghost gh" data-gh="actions/workflows/update.yml" target="_blank" rel="noopener">Update news ↗</a></div></div>
+  <div class="step"><div class="k">3</div><div class="b"><p>Open your app:</p><p class="big" id="appUrl2">https://my-news.&lt;subdomain&gt;.workers.dev</p>
+    <div class="row"><a class="btn" id="openApp" target="_blank" rel="noopener">Open my news ↗</a></div>
+    <p class="small" style="margin-top:8px">Red ✗ on a run? Click it to see why. On "Send news" or "Publish", re-check the two secrets. Otherwise the app's ⓘ panel shows which source failed.</p></div></div>
+  <div class="note"><b>On your phone:</b> iPhone: open the link in Safari → Share → <b>Add to Home Screen</b>. Android: Chrome → ⋮ → <b>Install app</b>.</div>
+  <div class="done"><label><input type="checkbox" data-check="5"> My app shows news 🎉</label><span class="sp"></span><button class="btn ghost" data-prev>←</button><button class="btn" data-next>Extras →</button></div>
+</section>
+
+<!-- 6 -->
+<section data-t="Extras" data-opt>
+  <h2>Extras (optional)</h2>
+  <p class="lead">Each one takes a few minutes. Do any, all or none.</p>
+
+  <h3>🤖 AI summaries</h3>
+  <div class="step"><div class="k">1</div><div class="b"><p>Create a key in the Anthropic console, add a little credit and set a <b>monthly spend limit</b>.</p>
+    <a class="btn ghost small" href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">Anthropic console ↗</a></div></div>
+  <div class="step"><div class="k">2</div><div class="b"><p>Add it as a secret named:</p>
+    <div class="copy"><span>ANTHROPIC_API_KEY</span><button class="btn small" data-copy="ANTHROPIC_API_KEY">Copy name</button></div>
+    <a class="btn ghost small gh" data-gh="settings/secrets/actions/new" target="_blank" rel="noopener">Add a secret ↗</a>
+    <p class="small" style="margin-top:6px">Summaries appear from the next hourly update. Make sure <code>ai_summaries: true</code> is in config.yaml.</p></div></div>
+
+  <h3>⏰ Reliable hourly updates</h3>
+  <div class="step"><div class="k">1</div><div class="b"><p>GitHub's own timer often skips hours, so your Cloudflare app nudges it instead. Create a token. The link fills in the name and the <b>Actions: Read and write</b> permission; under <i>Repository access</i> choose <b>Only select repositories</b> → your news repo, then <b>Generate token</b>.</p>
+    <a class="btn ghost small" id="ghToken" target="_blank" rel="noopener">Create the GitHub token ↗</a></div></div>
+  <div class="step"><div class="k">2</div><div class="b"><p>Add it as a secret named:</p>
+    <div class="copy"><span>GH_DISPATCH_TOKEN</span><button class="btn small" data-copy="GH_DISPATCH_TOKEN">Copy name</button></div>
+    <a class="btn ghost small gh" data-gh="settings/secrets/actions/new" target="_blank" rel="noopener">Add a secret ↗</a>
+    <p class="small" style="margin-top:6px">Then run <a class="gh" data-gh="actions/workflows/deploy.yml" target="_blank" rel="noopener">Publish app</a> once more.</p></div></div>
+
+  <h3>🔒 Keep it private</h3>
+  <div class="step"><div class="k">1</div><div class="b"><p>In Cloudflare: <b>Workers &amp; Pages → your app → Settings → Domains &amp; Routes</b>, turn on <b>Cloudflare Access</b> for the workers.dev address.</p></div></div>
+  <div class="step"><div class="k">2</div><div class="b"><p>In <b>Zero Trust</b> (Free plan, up to 50 people): <b>Settings → Authentication</b> → add <b>One-time PIN</b>. In your Access application set the policy to <b>Allow → Include → Emails</b> and list who may sign in. Remove any automatic "Cloudflare account" policy.</p>
+    <a class="btn ghost small" href="https://one.dash.cloudflare.com/" target="_blank" rel="noopener">Open Zero Trust ↗</a>
+    <p class="small" style="margin-top:6px">Test in a private window: you should see a sign-in page, not the news.</p></div></div>
+
+  <h3>📨 Newsletters &amp; paid sources</h3>
+  <p class="small">Turn email newsletters (from a Gmail label) into cards, or plug in a paid news API with your own key: see <a class="gh" data-gh="blob/main/README.md#email-newsletters-optional" target="_blank" rel="noopener">Newsletters</a> and <a class="gh" data-gh="blob/main/sources/README.md" target="_blank" rel="noopener">plugins</a> in your copy's README.</p>
+  <div class="done"><span class="small">Your progress is saved in this browser.</span><span class="sp"></span><button class="btn ghost" data-prev>←</button><button class="btn ghost" id="reset">Start over</button></div>
+</section>
+</main>
+</div>
+
+<script>
+// ---------- state (this browser only) ----------
+const K='onf-setup-v1';
+let S={step:0,done:{},owner:'',repo:'my-news',sub:'',app:'my-news',title:'My News',region:'US',ai:true,cats:null};
+try{Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch{}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch{}};
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// ---------- popular free feeds (links can change; the app's ⓘ panel shows if one stops working) ----------
+const CATALOG={
+ 'World':[['BBC World','https://feeds.bbci.co.uk/news/world/rss.xml'],['The Guardian World','https://www.theguardian.com/world/rss'],['NPR News','https://feeds.npr.org/1001/rss.xml'],['Al Jazeera','https://www.aljazeera.com/xml/rss/all.xml']],
+ 'Technology':[['Ars Technica','https://feeds.arstechnica.com/arstechnica/index'],['The Verge','https://www.theverge.com/rss/index.xml'],['TechCrunch','https://techcrunch.com/feed/'],['Hacker News (front page)','https://hnrss.org/frontpage']],
+ 'AI':[['TechCrunch AI','https://techcrunch.com/category/artificial-intelligence/feed/'],['WIRED AI','https://www.wired.com/feed/tag/ai/latest/rss'],['MIT Technology Review','https://www.technologyreview.com/feed/']],
+ 'Business':[['BBC Business','https://feeds.bbci.co.uk/news/business/rss.xml'],['The Guardian Business','https://www.theguardian.com/uk/business/rss']],
+ 'Markets (India)':[['ET Markets','https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms'],['Mint Markets','https://www.livemint.com/rss/markets']],
+ 'India':[['The Hindu – National','https://www.thehindu.com/news/national/feeder/default.rss'],['Indian Express','https://indianexpress.com/feed/']],
+ 'Science':[['ScienceDaily','https://www.sciencedaily.com/rss/all.xml'],['Nature','https://www.nature.com/nature.rss']],
+ 'Sports':[['BBC Sport','https://feeds.bbci.co.uk/sport/rss.xml'],['ESPN','https://www.espn.com/espn/rss/news']],
+};
+if(!S.cats)S.cats=[{name:'World',feeds:['https://feeds.bbci.co.uk/news/world/rss.xml','https://www.theguardian.com/world/rss'],custom:'',search:''},
+                   {name:'Technology',feeds:['https://feeds.arstechnica.com/arstechnica/index','https://www.theverge.com/rss/index.xml'],custom:'',search:''}];
+
+// ---------- navigation ----------
+const secs=[...document.querySelectorAll('main section')];
+function nav(){
+  $('nav').innerHTML=secs.map((s,i)=>`<li data-i="${i}" class="${i===S.step?'on':''} ${S.done[i]?'ok':''} ${s.dataset.opt!==undefined?'opt':''}"><span class="n">${S.done[i]?'✓':i||'★'}</span><span class="t">${esc(s.dataset.t)}</span></li>`).join('');
+  secs.forEach((s,i)=>s.classList.toggle('on',i===S.step));
+  document.querySelectorAll('[data-check]').forEach(c=>c.checked=!!S.done[c.dataset.check]);
+}
+function go(i){S.step=Math.max(0,Math.min(secs.length-1,i));save();nav();scrollTo({top:0,behavior:'smooth'})}
+$('nav').addEventListener('click',e=>{const li=e.target.closest('li');if(li)go(+li.dataset.i)});
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-next]')){if(S.step>0)S.done[S.step]=S.done[S.step]||false;go(S.step+1)}
+  if(e.target.closest('[data-prev]'))go(S.step-1);
+  const c=e.target.closest('[data-copy]');if(c)copy(c.dataset.copy,c);
+});
+document.addEventListener('change',e=>{const c=e.target.closest('[data-check]');if(c){S.done[c.dataset.check]=c.checked;save();nav()}});
+function copy(t,btn){navigator.clipboard?.writeText(t).then(()=>{const o=btn.textContent;btn.textContent='Copied ✓';setTimeout(()=>btn.textContent=o,1400)})}
+
+// ---------- links that depend on your repo ----------
+function links(){
+  const base=S.owner&&S.repo?`https://github.com/${S.owner}/${S.repo}/`:null;
+  document.querySelectorAll('.gh').forEach(a=>{if(base){a.href=base+a.dataset.gh;a.removeAttribute('aria-disabled');a.title=''}else{a.href='#';a.setAttribute('aria-disabled','true');a.title='Fill in your GitHub username and repository in step 1'}});
+  const url=`https://${S.app||'my-news'}.${S.sub||'<subdomain>'}.workers.dev`;
+  $('appUrl').textContent=url;$('appUrl2').textContent=url;$('openApp').href=S.sub?url:'#';
+  $('renameStep').hidden=(S.app||'my-news')==='my-news';$('nameLine').textContent=`name = "${S.app}"`;
+  const perms=encodeURIComponent(JSON.stringify([{key:'workers_scripts',type:'edit'},{key:'workers_kv_storage',type:'edit'},{key:'account_settings',type:'read'}]));
+  $('cfToken').href=`https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=${perms}&accountId=*&zoneId=all&name=${encodeURIComponent((S.app||'my-news')+' (GitHub deploy)')}`;
+  $('ghToken').href=`https://github.com/settings/personal-access-tokens/new?name=${encodeURIComponent((S.app||'my-news')+' hourly timer')}&description=${encodeURIComponent('Lets Cloudflare start the hourly news update')}${S.owner?'&target_name='+encodeURIComponent(S.owner):''}&expires_in=366&actions=write`;
+}
+for(const id of ['owner','repo','sub','app','title']){const el=$(id);el.value=S[id]||el.value;el.addEventListener('input',()=>{S[id]=el.value.trim().replace(/\s+/g,id==='title'?' ':'-');save();links();yaml()})}
+$('region').value=S.region;$('region').onchange=()=>{S.region=$('region').value;save();yaml()};
+$('ai').checked=S.ai;$('ai').onchange=()=>{S.ai=$('ai').checked;save();yaml()};
+
+// ---------- sources builder ----------
+function cats(){
+  $('cats').innerHTML=S.cats.map((c,i)=>{
+    const sugg=Object.entries(CATALOG).flatMap(([g,l])=>l.map(([n,u])=>({g,n,u})));
+    const mine=c.feeds;
+    const pref=CATALOG[c.name]||[];
+    const shown=[...pref.map(([n,u])=>({n,u})),...sugg.filter(s=>mine.includes(s.u)&&!pref.some(p=>p[1]===s.u))];
+    return `<div class="cat" data-c="${i}">
+      <div class="hd"><input type="text" value="${esc(c.name)}" data-f="name" placeholder="Tab name"><button class="x" data-del="${i}" title="Remove tab">×</button></div>
+      <div class="chips">${shown.map(s=>`<span class="chip ${mine.includes(s.u)?'on':''}" data-u="${esc(s.u)}">${esc(s.n)}</span>`).join('')}
+        <select data-f="more" style="width:auto;padding:5px 8px;font-size:13px;border-radius:999px"><option value="">+ popular feed…</option>${Object.entries(CATALOG).map(([g,l])=>`<optgroup label="${esc(g)}">${l.filter(([n,u])=>!mine.includes(u)).map(([n,u])=>`<option value="${esc(u)}">${esc(n)}</option>`).join('')}</optgroup>`).join('')}</select></div>
+      <div class="grid2"><div><label>Other RSS links (one per line)</label><textarea rows="2" data-f="custom" placeholder="https://example.com/rss">${esc(c.custom)}</textarea></div>
+      <div><label>Google News searches (one per line)</label><textarea rows="2" data-f="search" placeholder="site:example.com climate">${esc(c.search)}</textarea></div></div>
+    </div>`}).join('');
+}
+$('cats').addEventListener('click',e=>{
+  const box=e.target.closest('.cat');if(!box)return;const c=S.cats[+box.dataset.c];
+  const chip=e.target.closest('.chip');if(chip){const u=chip.dataset.u;c.feeds=c.feeds.includes(u)?c.feeds.filter(x=>x!==u):[...c.feeds,u];save();cats();yaml()}
+  const d=e.target.closest('[data-del]');if(d){S.cats.splice(+d.dataset.del,1);save();cats();yaml()}
+});
+$('cats').addEventListener('input',e=>{
+  const box=e.target.closest('.cat');if(!box)return;const c=S.cats[+box.dataset.c],f=e.target.dataset.f;
+  if(f==='more'){if(e.target.value){c.feeds.push(e.target.value);save();cats();yaml()}return}
+  c[f]=e.target.value;save();yaml();
+});
+$('cats').addEventListener('change',e=>{if(e.target.dataset.f==='name')cats()});
+$('addCat').onclick=()=>{S.cats.push({name:'New tab',feeds:[],custom:'',search:''});save();cats();yaml()};
+
+const q=s=>/^[\w ./&-]+$/.test(s)&&!/^(yes|no|true|false|null)$/i.test(s)?s:JSON.stringify(s);
+function yaml(){
+  const lines=[
+'# Made with the Open News Feed setup wizard. Edit anytime: pencil icon → change → Commit changes.',
+'settings:',
+`  title: ${JSON.stringify(S.title||'My News')}`,
+'  max_age_hours: 36',
+'  max_per_category: 40',
+'  summary_words: 55',
+`  ai_summaries: ${S.ai?'true':'false'}          # needs the ANTHROPIC_API_KEY secret (wizard: Extras)`,
+'  ai_model: "claude-haiku-5-5"',
+'  ai_max_per_run: 150',
+'  ai_parallel: 6',
+`  google_news: {region: ${S.region}, language: en}`,
+'  x_max_posts_per_run: 60',
+'  block_sources: []',
+'  block_words: [sponsored, "partner content", "brand connect", brandpost, horoscope, "lottery result",',
+'                "in pics", "web stories", "best deals", "discount code", coupon, "how to watch"]',
+'',
+'categories:'];
+  for(const c of S.cats){
+    const feeds=[...c.feeds,...c.custom.split('\n').map(s=>s.trim()).filter(s=>/^https?:\/\//.test(s))];
+    const searches=c.search.split('\n').map(s=>s.trim()).filter(Boolean);
+    if(!feeds.length&&!searches.length)continue;
+    lines.push(`  - name: ${q(c.name||'News')}`);
+    if(feeds.length){lines.push('    feeds:');feeds.forEach(u=>lines.push(`      - ${u}`))}
+    if(searches.length){lines.push('    topics:');searches.forEach(s=>lines.push(`      - search: ${JSON.stringify(s)}`))}
+    lines.push('');
+  }
+  lines.push('# Newsletters (optional): see README → Email newsletters','# newsletters:','#   name: Newsletters','#   label: Newsletters','#   max_age_hours: 48');
+  $('yaml').textContent=lines.join('\n');
+}
+$('copyYaml').onclick=e=>copy($('yaml').textContent,e.target);
+$('reset').onclick=()=>{if(confirm('Clear everything you entered in this wizard?')){try{localStorage.removeItem(K)}catch{};location.reload()}};
+document.querySelectorAll('.gh').forEach(a=>a.addEventListener('click',e=>{if(a.getAttribute('aria-disabled')){e.preventDefault();alert('First fill in your GitHub username and repository name in step 1.');go(1)}}));
+
+cats();yaml();links();nav();
+</script>
+</body>
+</html>
