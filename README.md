@@ -1,5 +1,7 @@
 # Open News Feed
 
+![Open News Feed on a phone: story cards with AI summaries, the sources panel, and light mode](.github/screenshots/banner.png)
+
 **Your own news app, from the sources you choose.** Short AI-summary cards, one story per screen, refreshed every hour. It runs free on GitHub + Cloudflare. No server to manage and no laptop left on.
 
 - 📰 **Any source.** RSS feeds, Google News searches, email newsletters, X accounts, or any API through a small Python plugin (free or paid, with your own keys).
@@ -15,6 +17,12 @@ GitHub Actions (hourly)                         Cloudflare Worker (free)
   reads your sources ─► summarises (optional) ─►  stores the latest feed ─► your phone
   config.yaml + sources/                          serves the app, optional sign-in (Access)
 ```
+
+<sub>Screenshots use sample stories and made-up source names.</sub>
+
+| Story cards | Sources panel (ⓘ) | Light mode |
+|---|---|---|
+| <img src=".github/screenshots/feed-dark.png" width="240" alt="Dark mode story card with an AI summary"> | <img src=".github/screenshots/sources.png" width="240" alt="Sources panel showing which feeds are working"> | <img src=".github/screenshots/feed-light.png" width="240" alt="Light mode story card"> |
 
 ---
 
