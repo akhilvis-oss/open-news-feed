@@ -36,14 +36,26 @@ jobs:
       NEWSAPI_KEY: ${{ secrets.NEWSAPI_KEY }}
       SKIP_IF_FRESH_MIN: ${{ github.event_name == 'schedule' && '90' || '0' }}
     steps:
+      # Nothing to do until Cloudflare is set up (keeps an unconfigured copy, like the template itself, idle)
+      - name: Check setup
+        id: setup
+        env:
+          CF: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$CF" ]; then echo "Cloudflare secrets not set yet (README step 3) - skipping."; echo "ready=no" >> "$GITHUB_OUTPUT"
+          else echo "ready=yes" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/checkout@v4
+        if: steps.setup.outputs.ready == 'yes'
       - uses: actions/setup-python@v5
+        if: steps.setup.outputs.ready == 'yes'
         with:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
+        if: steps.setup.outputs.ready == 'yes'
       # Remembers summaries and the last feed between runs (private to your repo, never committed).
       - uses: actions/cache@v4
+        if: steps.setup.outputs.ready == 'yes'
         with:
           path: |
             data
@@ -51,7 +63,7 @@ jobs:
           key: news-data-${{ github.run_id }}
           restore-keys: news-data-
       - name: Sign in to Anthropic (keyless, only if configured)
-        if: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID != '' }}
+        if: ${{ steps.setup.outputs.ready == 'yes' && vars.ANTHROPIC_FEDERATION_RULE_ID != '' }}
         run: |
           if [ -n "$ANTHROPIC_API_KEY" ]; then echo "Using the API key instead"; exit 0; fi
           curl -sS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
@@ -59,8 +71,10 @@ jobs:
             | jq -r .value > /tmp/gha-jwt
           echo "ANTHROPIC_IDENTITY_TOKEN_FILE=/tmp/gha-jwt" >> "$GITHUB_ENV"
       - name: Fetch news
+        if: steps.setup.outputs.ready == 'yes'
         run: python scripts/fetch.py
       - name: Send news to the app
+        if: steps.setup.outputs.ready == 'yes'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
