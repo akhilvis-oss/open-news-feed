@@ -29,6 +29,8 @@ GitHub Actions (hourly)                         Cloudflare Worker (free)
 ## Set up your own copy (about 20 minutes)
 
 > 🧭 **Easiest: use the [setup wizard](https://akhilvis-oss.github.io/open-news-feed/).** It walks you through every step with ready-made links, and builds your `config.yaml` from a list of popular sources. Prefer reading? The same steps are below.
+>
+> 🤖 **Using a coding agent** (Claude Code, Codex, Cursor…)? Ask it to *"set up my own copy of akhilvis-oss/open-news-feed"*. It follows [AGENTS.md](AGENTS.md), and you type your keys straight into GitHub, never into the chat.
 
 ### 1. Copy this repository
 Click **Use this template → Create a new repository**.
