@@ -18,8 +18,9 @@ list() {
 }
 ID="$(list || true)"
 if [ -z "$ID" ]; then
-  $W kv namespace create "$NS" >/dev/null
-  ID="$(list)"
+  # first run creates the storage; if another run (e.g. "Update news") created it a moment ago, just look again
+  $W kv namespace create "$NS" >/dev/null 2>&1 || true
+  for i in 1 2 3 4 5; do ID="$(list || true)"; [ -n "$ID" ] && break; sleep 3; done
 fi
 [ -n "$ID" ] || { echo "Could not find or create KV namespace"; exit 1; }
 

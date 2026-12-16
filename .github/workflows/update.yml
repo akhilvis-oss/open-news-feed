@@ -44,9 +44,9 @@ jobs:
         run: |
           if [ -z "$CF" ]; then echo "Cloudflare secrets not set yet (README step 3) - skipping."; echo "ready=no" >> "$GITHUB_OUTPUT"
           else echo "ready=yes" >> "$GITHUB_OUTPUT"; fi
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         if: steps.setup.outputs.ready == 'yes'
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         if: steps.setup.outputs.ready == 'yes'
         with:
           python-version: "3.12"
