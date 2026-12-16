@@ -8,7 +8,8 @@ if [ -z "${CLOUDFLARE_API_TOKEN:-}" ] || [ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]; th
   exit 0
 fi
 W="npx --yes wrangler@4"
-NS="${KV_NAMESPACE:-my-news-feed}"
+APP="$(sed -n 's/^name *= *"\([^"]*\)".*/\1/p' wrangler.toml | head -1)"
+NS="${KV_NAMESPACE:-${APP:-my-news}-feed}"   # one storage per app, so two apps on one account never mix
 
 list() {
   curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
