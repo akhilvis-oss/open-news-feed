@@ -8,8 +8,14 @@ if [ -z "${CLOUDFLARE_API_TOKEN:-}" ] || [ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]; th
   exit 0
 fi
 W="npx --yes wrangler@4"
+# App name = your repository's name (e.g. repo "my-news" -> my-news.<subdomain>.workers.dev),
+# unless you set your own `name` in wrangler.toml.
 APP="$(sed -n 's/^name *= *"\([^"]*\)".*/\1/p' wrangler.toml | head -1)"
-NS="${KV_NAMESPACE:-${APP:-my-news}-feed}"   # one storage per app, so two apps on one account never mix
+if [ "${APP:-my-news}" = "my-news" ] && [ -n "${GITHUB_REPOSITORY:-}" ]; then
+  APP="$(printf '%s' "${GITHUB_REPOSITORY#*/}" | tr 'A-Z_.' 'a-z--' | sed 's/[^a-z0-9-]//g; s/^-*//; s/-*$//' | cut -c1-54)"
+fi
+APP="${APP:-my-news}"
+NS="${KV_NAMESPACE:-$APP-feed}"   # one storage per app, so two apps on one account never mix
 
 list() {
   curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
@@ -28,9 +34,10 @@ fi
 case "${1:-}" in
   deploy)
     sed -i "s/KV_ID_PLACEHOLDER/$ID/" wrangler.toml
-    $W deploy --var "GH_REPO:${GITHUB_REPOSITORY:-}"
+    $W deploy --name "$APP" --var "GH_REPO:${GITHUB_REPOSITORY:-}"
+    echo "Your app: https://$APP.<your-subdomain>.workers.dev (exact link in the line above)"
     if [ -n "${GH_DISPATCH_TOKEN:-}" ]; then
-      printf '%s' "$GH_DISPATCH_TOKEN" | $W secret put GH_TOKEN
+      printf '%s' "$GH_DISPATCH_TOKEN" | $W secret put GH_TOKEN --name "$APP"
     else
       echo "Note: GH_DISPATCH_TOKEN secret not set - Cloudflare's hourly timer stays off (README: hourly timer step)."
     fi

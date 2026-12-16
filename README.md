@@ -39,7 +39,7 @@ Click **Use this template → Create a new repository**.
 
 ### 2. Cloudflare
 1. Create a free account at **dash.cloudflare.com**. Open **Workers & Pages** and pick a *workers.dev subdomain* if asked, e.g. `jane`.
-   Your app will live at `https://my-news.jane.workers.dev` (the `my-news` part comes from `name` in `wrangler.toml`).
+   Your app will live at `https://<repo-name>.jane.workers.dev`: it's named after your repository.
 2. Create a token: profile icon → **Profile → API Tokens → Create Token**.
    1. Next to **Edit Cloudflare Workers**, click **Use template**.
    2. Set *Account Resources* to your account and *Zone Resources* to **All zones**.
@@ -150,7 +150,7 @@ Cost depends on how many sources you have. With the default model it's usually a
 ---
 
 ## Make it private (optional)
-1. In Cloudflare, open **Workers & Pages → my-news → Settings → Domains & Routes**, and turn on **Cloudflare Access** for the workers.dev address (sometimes shown as **Protect behind Access**).
+1. In Cloudflare, open **Workers & Pages → your app (named after your repo) → Settings → Domains & Routes**, and turn on **Cloudflare Access** for the workers.dev address (sometimes shown as **Protect behind Access**).
 2. In **Zero Trust**, on the first visit pick a team name and the **Free** plan (up to 50 users).
 3. Set up the login:
    - Under **Settings → Authentication**, add the **One-time PIN** login method.

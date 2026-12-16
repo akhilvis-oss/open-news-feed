@@ -127,11 +127,8 @@ pre{background:var(--code);border-radius:12px;padding:14px 16px;overflow:auto;ma
   <div class="step"><div class="k">1</div><div class="b">
     <p>Sign up or log in, open <b>Workers &amp; Pages</b>, and pick a <b>workers.dev subdomain</b> if asked (e.g. <code>janedoe</code>).</p>
     <div class="row"><a class="btn ghost" href="https://dash.cloudflare.com/sign-up" target="_blank" rel="noopener">Open Cloudflare ↗</a></div>
-    <div class="grid2" style="margin-top:10px">
-      <div><label>Your workers.dev subdomain</label><input type="text" id="sub" placeholder="janedoe" autocomplete="off"></div>
-      <div><label>App name (part of the link)</label><input type="text" id="app" value="my-news" autocomplete="off"></div>
-    </div>
-    <p class="small" style="margin-top:8px">Your app will be at <b id="appUrl">https://my-news.&lt;subdomain&gt;.workers.dev</b></p>
+    <div style="margin-top:10px;max-width:360px"><label>Your workers.dev subdomain</label><input type="text" id="sub" placeholder="janedoe" autocomplete="off"></div>
+    <p class="small" style="margin-top:8px">Your app will be at <b id="appUrl">https://my-news.&lt;subdomain&gt;.workers.dev</b> — it's named after your repository.</p>
   </div></div>
   <div class="step"><div class="k">2</div><div class="b">
     <p>Create an API token. This link opens the form with the right permissions already ticked; choose your account under <i>Account Resources</i>, then <b>Continue to summary → Create Token</b>, and copy the token.</p>
@@ -139,8 +136,6 @@ pre{background:var(--code);border-radius:12px;padding:14px 16px;overflow:auto;ma
     <p class="small" style="margin-top:8px">If the form looks empty: on the API Tokens page click <b>Create Token</b> → <b>Edit Cloudflare Workers</b> → <b>Use template</b>.</p>
   </div></div>
   <div class="step"><div class="k">3</div><div class="b"><p>Find your <b>Account ID</b>: it's in the right-hand column of <b>Workers &amp; Pages</b> (or under the ⋯ menu next to your account name). Copy it too.</p></div></div>
-  <div class="step" id="renameStep" hidden><div class="k">4</div><div class="b"><p>You chose an app name other than <code>my-news</code>: open <code>wrangler.toml</code> and change the first line to <code id="nameLine">name = "my-news"</code>, then commit.</p>
-    <a class="btn ghost small gh" data-gh="edit/main/wrangler.toml" target="_blank" rel="noopener">Open wrangler.toml ↗</a></div></div>
   <div class="done"><label><input type="checkbox" data-check="3"> I have the token and account ID</label><span class="sp"></span><button class="btn ghost" data-prev>←</button><button class="btn" data-next>Next →</button></div>
 </section>
 
@@ -249,14 +244,14 @@ function copy(t,btn){navigator.clipboard?.writeText(t).then(()=>{const o=btn.tex
 function links(){
   const base=S.owner&&S.repo?`https://github.com/${S.owner}/${S.repo}/`:null;
   document.querySelectorAll('.gh').forEach(a=>{if(base){a.href=base+a.dataset.gh;a.removeAttribute('aria-disabled');a.title=''}else{a.href='#';a.setAttribute('aria-disabled','true');a.title='Fill in your GitHub username and repository in step 1'}});
-  const url=`https://${S.app||'my-news'}.${S.sub||'<subdomain>'}.workers.dev`;
+  S.app=(S.repo||'my-news').toLowerCase().replace(/[_.]/g,'-').replace(/[^a-z0-9-]/g,'').replace(/^-+|-+$/g,'').slice(0,54)||'my-news';
+  const url=`https://${S.app}.${S.sub||'<subdomain>'}.workers.dev`;
   $('appUrl').textContent=url;$('appUrl2').textContent=url;$('openApp').href=S.sub?url:'#';
-  $('renameStep').hidden=(S.app||'my-news')==='my-news';$('nameLine').textContent=`name = "${S.app}"`;
   const perms=encodeURIComponent(JSON.stringify([{key:'workers_scripts',type:'edit'},{key:'workers_kv_storage',type:'edit'},{key:'account_settings',type:'read'}]));
   $('cfToken').href=`https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=${perms}&accountId=*&zoneId=all&name=${encodeURIComponent((S.app||'my-news')+' (GitHub deploy)')}`;
   $('ghToken').href=`https://github.com/settings/personal-access-tokens/new?name=${encodeURIComponent((S.app||'my-news')+' hourly timer')}&description=${encodeURIComponent('Lets Cloudflare start the hourly news update')}${S.owner?'&target_name='+encodeURIComponent(S.owner):''}&expires_in=366&actions=write`;
 }
-for(const id of ['owner','repo','sub','app','title']){const el=$(id);el.value=S[id]||el.value;el.addEventListener('input',()=>{S[id]=el.value.trim().replace(/\s+/g,id==='title'?' ':'-');save();links();yaml()})}
+for(const id of ['owner','repo','sub','title']){const el=$(id);el.value=S[id]||el.value;el.addEventListener('input',()=>{S[id]=el.value.trim().replace(/\s+/g,id==='title'?' ':'-');save();links();yaml()})}
 $('region').value=S.region;$('region').onchange=()=>{S.region=$('region').value;save();yaml()};
 $('ai').checked=S.ai;$('ai').onchange=()=>{S.ai=$('ai').checked;save();yaml()};
 

@@ -1,5 +1,5 @@
 # Cloudflare Worker config. The KV id below is filled in automatically by scripts/cf.sh.
-name = "my-news"         # your app address becomes my-news.<your-subdomain>.workers.dev
+name = "my-news"         # leave as is: the app is named after your repository. Change only to pick a different name.
 main = "worker/index.js"
 compatibility_date = "2025-09-01"
 workers_dev = true

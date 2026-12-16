@@ -35,7 +35,7 @@ Check the tools first: `gh auth status` (GitHub CLI signed in) and `git`. Python
 - the repo name (default `my-news`), and public or private. Both are fine: no news or keys are stored in the repo, and public gets unlimited free Actions minutes;
 - which topics and sources they want, and their country (for Google News searches);
 - whether they want AI summaries (needs an Anthropic API key with a spend limit; a few dollars a month at the default caps);
-- the app name for the link (default `my-news`). If they already have a Worker with that name, pick another.
+- nothing about the app name: it's named after the repository (`<repo>.<subdomain>.workers.dev`). Only if that name is taken on their account, set `name =` in `wrangler.toml`.
 
 **Steps:**
 
@@ -50,7 +50,6 @@ Check the tools first: `gh auth status` (GitHub CLI signed in) and `git`. Python
    - Set `settings.google_news.region`.
    - Keep the comments that are there. Validate it:
      `python -c "import yaml;yaml.safe_load(open('config.yaml'))"`.
-   - If they chose an app name other than `my-news`, change `name =` in `wrangler.toml`.
    - Commit and push.
 3. **Cloudflare (the person does this in the browser):**
    - Account: https://dash.cloudflare.com/sign-up. In **Workers & Pages**, they choose a workers.dev subdomain.
@@ -70,7 +69,7 @@ Check the tools first: `gh auth status` (GitHub CLI signed in) and `git`. Python
    gh workflow run update.yml  && sleep 5 && gh run watch $(gh run list -w update.yml -L1 --json databaseId -q '.[0].databaseId')
    ```
    - If Actions are disabled on a new copy, ask the person to enable them in the **Actions** tab.
-   - Verify: `curl -s https://<app>.<subdomain>.workers.dev/feed.json | head -c 300` should show stories.
+   - Verify: `curl -s https://<repo-name>.<subdomain>.workers.dev/feed.json | head -c 300` should show stories.
    - Then tell them to add the app to their home screen: iPhone Safari → Share → Add to Home Screen; Android Chrome → ⋮ → Install app.
 6. **Optional extras:**
    - **AI summaries:** the person creates a key at https://console.anthropic.com/settings/keys and sets a spend limit. Then run `gh secret set ANTHROPIC_API_KEY`.
