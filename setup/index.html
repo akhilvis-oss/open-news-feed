@@ -101,16 +101,18 @@ pre{background:var(--code);border-radius:12px;padding:14px 16px;overflow:auto;ma
 <!-- 2 -->
 <section data-t="Sources">
   <h2>2. Pick your sources</h2>
-  <p class="lead">Make tabs (categories) and choose what goes in each. Tap popular feeds, or paste any RSS link or a search. You can change all of this later.</p>
+  <p class="lead">Each box below is one <b>tab</b> in your app (a category). Tap the sources you want in it (✓ = included). A tab with no sources is left out. Add more tabs from the list below the boxes. You can change all of this later.</p>
   <div class="grid2">
     <div><label>App title</label><input type="text" id="title" value="My News"></div>
     <div><label>Google News region (for searches)</label>
       <select id="region"><option value="US">United States</option><option value="IN">India</option><option value="GB">United Kingdom</option><option value="AU">Australia</option><option value="CA">Canada</option><option value="SG">Singapore</option><option value="AE">UAE</option></select></div>
   </div>
   <div id="cats"></div>
-  <button class="btn ghost small" id="addCat">+ Add a tab</button>
+  <div id="undo" class="note" hidden></div>
+  <h3 style="margin-top:18px">Add a tab</h3>
+  <div class="chips" id="addTabs"></div>
   <label style="margin-top:18px"><input type="checkbox" id="ai" checked> Use AI summaries (you'll add the key in Extras; without it the app still works)</label>
-  <h3>Your <code>config.yaml</code></h3>
+  <h3>Your <code>config.yaml</code> <span class="small" style="font-weight:400">— one file with all your tabs and their sources; it updates as you tap</span></h3>
   <pre id="yaml"></pre>
   <div class="step"><div class="k">1</div><div class="b"><div class="row"><button class="btn small" id="copyYaml">Copy</button><a class="btn ghost small gh" data-gh="edit/main/config.yaml" target="_blank" rel="noopener">Open config.yaml on GitHub ↗</a></div>
     <p class="small" style="margin-top:8px">On GitHub: select everything in the file, paste, then click <b>Commit changes</b>.</p></div></div>
@@ -258,6 +260,16 @@ $('region').value=S.region;$('region').onchange=()=>{S.region=$('region').value;
 $('ai').checked=S.ai;$('ai').onchange=()=>{S.ai=$('ai').checked;save();yaml()};
 
 // ---------- sources builder ----------
+const n=c=>c.feeds.length+c.custom.split('\n').filter(x=>/^https?:/.test(x.trim())).length+c.search.split('\n').filter(x=>x.trim()).length;
+let removed=null;
+function addTabs(){
+  const have=new Set(S.cats.map(c=>c.name.toLowerCase()));
+  $('addTabs').innerHTML=Object.keys(CATALOG).filter(k=>!have.has(k.toLowerCase())).map(k=>`<span class="chip" data-add="${esc(k)}">+ ${esc(k)}</span>`).join('')+`<span class="chip" data-add="">+ Your own tab…</span>`;
+}
+$('addTabs').addEventListener('click',e=>{const c=e.target.closest('[data-add]');if(!c)return;const k=c.dataset.add;
+  S.cats.push({name:k||'My tab',feeds:k?CATALOG[k].slice(0,2).map(x=>x[1]):[],custom:'',search:''});save();cats();yaml();
+  const boxes=document.querySelectorAll('.cat');const last=boxes[boxes.length-1];last?.scrollIntoView({behavior:'smooth',block:'center'});if(!k)last?.querySelector('input').select()});
+$('undo').addEventListener('click',e=>{if(e.target.closest('[data-undo]')&&removed){S.cats.splice(removed.i,0,removed.c);removed=null;$('undo').hidden=true;save();cats();yaml()}});
 function cats(){
   $('cats').innerHTML=S.cats.map((c,i)=>{
     const sugg=Object.entries(CATALOG).flatMap(([g,l])=>l.map(([n,u])=>({g,n,u})));
@@ -265,25 +277,26 @@ function cats(){
     const pref=CATALOG[c.name]||[];
     const shown=[...pref.map(([n,u])=>({n,u})),...sugg.filter(s=>mine.includes(s.u)&&!pref.some(p=>p[1]===s.u))];
     return `<div class="cat" data-c="${i}">
-      <div class="hd"><input type="text" value="${esc(c.name)}" data-f="name" placeholder="Tab name"><button class="x" data-del="${i}" title="Remove tab">×</button></div>
-      <div class="chips">${shown.map(s=>`<span class="chip ${mine.includes(s.u)?'on':''}" data-u="${esc(s.u)}">${esc(s.n)}</span>`).join('')}
+      <div class="hd"><input type="text" value="${esc(c.name)}" data-f="name" placeholder="Tab name" aria-label="Tab name (you can rename it)"><span class="small" style="white-space:nowrap">${n(c)} source${n(c)===1?'':'s'}</span><button class="x" data-del="${i}" title="Remove this tab">×</button></div>
+      <div class="chips">${shown.map(s=>`<span class="chip ${mine.includes(s.u)?'on':''}" data-u="${esc(s.u)}">${mine.includes(s.u)?'✓ ':''}${esc(s.n)}</span>`).join('')}
         <select data-f="more" style="width:auto;padding:5px 8px;font-size:13px;border-radius:999px"><option value="">+ popular feed…</option>${Object.entries(CATALOG).map(([g,l])=>`<optgroup label="${esc(g)}">${l.filter(([n,u])=>!mine.includes(u)).map(([n,u])=>`<option value="${esc(u)}">${esc(n)}</option>`).join('')}</optgroup>`).join('')}</select></div>
       <div class="grid2"><div><label>Other RSS links (one per line)</label><textarea rows="2" data-f="custom" placeholder="https://example.com/rss">${esc(c.custom)}</textarea></div>
       <div><label>Google News searches (one per line)</label><textarea rows="2" data-f="search" placeholder="site:example.com climate">${esc(c.search)}</textarea></div></div>
     </div>`}).join('');
+  addTabs();
 }
 $('cats').addEventListener('click',e=>{
   const box=e.target.closest('.cat');if(!box)return;const c=S.cats[+box.dataset.c];
   const chip=e.target.closest('.chip');if(chip){const u=chip.dataset.u;c.feeds=c.feeds.includes(u)?c.feeds.filter(x=>x!==u):[...c.feeds,u];save();cats();yaml()}
-  const d=e.target.closest('[data-del]');if(d){S.cats.splice(+d.dataset.del,1);save();cats();yaml()}
+  const d=e.target.closest('[data-del]');if(d){const i=+d.dataset.del;removed={i,c:S.cats[i]};S.cats.splice(i,1);save();cats();yaml();
+    $('undo').hidden=false;$('undo').innerHTML=`Removed the <b>${esc(removed.c.name)}</b> tab. <button class="btn small ghost" data-undo>Undo</button>`}
 });
 $('cats').addEventListener('input',e=>{
   const box=e.target.closest('.cat');if(!box)return;const c=S.cats[+box.dataset.c],f=e.target.dataset.f;
   if(f==='more'){if(e.target.value){c.feeds.push(e.target.value);save();cats();yaml()}return}
-  c[f]=e.target.value;save();yaml();
+  c[f]=e.target.value;save();yaml();if(f!=='name'){const sp=box.querySelector('.hd .small');if(sp)sp.textContent=n(c)+' source'+(n(c)===1?'':'s')}
 });
 $('cats').addEventListener('change',e=>{if(e.target.dataset.f==='name')cats()});
-$('addCat').onclick=()=>{S.cats.push({name:'New tab',feeds:[],custom:'',search:''});save();cats();yaml()};
 
 const q=s=>/^[\w ./&-]+$/.test(s)&&!/^(yes|no|true|false|null)$/i.test(s)?s:JSON.stringify(s);
 function yaml(){
